@@ -20,8 +20,18 @@ router.get('/tasks', async (req, res) => {
   res.json(tasks);
 });
 
-module.exports = router;
+router.put('/tasks/:id', async (req, res) => {
+    const { id } = req.params;
+    const updated = await Task.findByIdAndUpdate(id, req.body, { new: true });
+    if (!updated) return res.status(404).json({ message: 'not found' });
+    res.json(updated);
+  });
+  
+  router.delete('/tasks/:id', async (req, res) => {
+    const { id } = req.params;
+    const deleted = await Task.findByIdAndDelete(id);
+    if (!deleted) return res.status(404).json({ message: 'not found' });
+    res.status(204).send();
+  });
 
-// src/app.js
-const taskRoutes = require('./routes/tasks');
-app.use(taskRoutes);
+module.exports = router;
